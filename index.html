@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MOMO LAB 摸摸工坊 · 手机端视觉预览</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --ink: #241F1C;
+      --muted: #6F665E;
+      --accent: #FF7A2F;
+      --accent-soft: #FFEAD9;
+      --line: #ECE5DC;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px 10px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .brand span { color: var(--accent); }
+    .badge {
+      font-size: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 12px 44px;
+    }
+    .section-tip {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 2px 2px 14px;
+    }
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(36, 31, 28, 0.04);
+    }
+    .card.dark {
+      background: #171921;
+      border-color: #2A2E3D;
+      color: #F5F7FA;
+    }
+    .card-head {
+      padding: 12px 14px 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 3px;
+    }
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .card.dark .card-desc { color: #B6C0D4; }
+    .raw-link {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .card.dark .raw-link {
+      background: rgba(255, 122, 47, 0.18);
+      color: #FFA066;
+    }
+    .img-box {
+      width: 100%;
+      background: #EFECE6;
+    }
+    .card.dark .img-box { background: #171921; }
+    .img-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">MOMO LAB <span>//</span> 视觉预览</div>
+      <div class="badge">手机端高清看图</div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="latest">最新 2 套（推荐）</button>
+      <button class="tab-btn" data-tab="longpages">全部长页 (7)</button>
+      <button class="tab-btn" data-tab="posters">系列海报 (6)</button>
+      <button class="tab-btn" data-tab="packaging">盲盒包装 (3)</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <p class="section-tip" id="tip"></p>
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <script>
+    const DATA = {
+      latest: {
+        tip: "最新交付的 2 套差异化新版式长页，均已彻底打破旧模板并通过逐段视觉质检：",
+        items: [
+          {
+            title: "DODO 嘟嘟 · 白班 360° 解构新版式",
+            desc: "「工坊物流日记」非对称杂志封面 + 正/背/微距三视角与色卡 + 书桌生活陪伴票根（#F7F2E8 奶油通底）",
+            src: "images/dodo-full.jpg",
+            eager: true
+          },
+          {
+            title: "星夜水晶 MOMO · 午夜光学实验室版式",
+            desc: "黑曜石水镜逆光光学揭晓 + 日夜双态材质对比与暗场微距 + 深夜玻璃罩床头实拍（#171921 深曜石通底）",
+            src: "images/momo-ssr-full.jpg",
+            dark: true,
+            eager: true
+          }
+        ]
+      },
+      longpages: {
+        tip: "全系列 7 位 IP 完整三段无缝长页（白班 6 位全员 + 午夜限定头牌 1 位）：",
+        items: [
+          { title: "DODO 嘟嘟（新版式）", desc: "工坊搬运日记 · 三视角解剖 + 书桌陪伴", src: "images/dodo-full.jpg" },
+          { title: "星夜水晶 MOMO（午夜新版式）", desc: "SSR-01 午夜守夜限定 · 黑曜石光学画册", src: "images/momo-ssr-full.jpg", dark: true },
+          { title: "MOMO 摸摸（主理人）", desc: "SR-01 白班 · 窗边书桌与开盒细节无缝融底版", src: "images/momo-full.jpg" },
+          { title: "DIDA 嘀嗒（质检员）", desc: "SR-02 白班 · 质检工坊实拍长页", src: "images/dida-full.jpg" },
+          { title: "PULU 噗噜（氛围师）", desc: "SR-03 白班 · 气泡葡萄灯实拍长页", src: "images/pulu-full.jpg" },
+          { title: "POPO 泡泡（小助手）", desc: "SR-04 白班 · 阳光甜橙调香实拍长页", src: "images/popo-full.jpg" },
+          { title: "GUGU 咕咕（摸鱼兔）", desc: "SR-05 白班 · 焦糖拿铁午休实拍长页", src: "images/gugu-full.jpg" }
+        ]
+      },
+      posters: {
+        tip: "6 张系列总览实拍电商海报（竖版 3:4，手机可点击右上角查看原图）：",
+        items: [
+          { title: "海报 01 · 云朵城堡日常主视觉封面", desc: "白班 6 位公仔工坊桌面自然光大合照", src: "images/poster-01.jpg" },
+          { title: "海报 02 · 午夜限定 SSR 工艺特写", desc: "星夜水晶 / 眠月白瓷 / 零点夜巡", src: "images/poster-02.jpg" },
+          { title: "海报 03 · 6 位白班搭子点名图鉴", desc: "双层橡木陈列架全员实景陈列", src: "images/poster-03.jpg" },
+          { title: "海报 04 · 拆开一盒 5 件套拆解", desc: "本体 + 云朵底座 + 香卡 + NFC 卡 + 贴纸", src: "images/poster-04.jpg" },
+          { title: "海报 05 · 9.2cm 掌心材质与工艺", desc: "防指纹哑光软胶 × 柔光磨砂头罩", src: "images/poster-05.jpg" },
+          { title: "海报 06 · 8 款工坊小废件回收角落", desc: "胶带、冰拿铁、纸箱、小印章等趣味回收设定", src: "images/poster-06.jpg" }
+        ]
+      },
+      packaging: {
+        tip: "盲盒单盒六面印刷刀版、3D 立体盒及 6 盒端盒陈列架：",
+        items: [
+          { title: "单盒 3D 立体展示", desc: "双视角展示正面主视觉与跨面玩耍插画", src: "images/box-single-3d.jpg" },
+          { title: "6 盒整箱端盒陈列架", desc: "云朵异形背板 + 6 位常驻与午夜剪影前挡", src: "images/box-display-counter.jpg" },
+          { title: "单盒六面平面印刷刀版展开图", desc: "2D 玩耍长卷 + 橘色 // 撕拉封条 + 概率图鉴面", src: "images/box-dieline-6sides.jpg" }
+        ]
+      }
+    };
+
+    const grid = document.getElementById("grid");
+    const tip = document.getElementById("tip");
+    const tabs = document.getElementById("tabs");
+
+    function render(key) {
+      const cfg = DATA[key] || DATA.latest;
+      tip.textContent = cfg.tip;
+      grid.innerHTML = cfg.items.map(item => `
+        <article class="card ${item.dark ? "dark" : ""}">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">${item.title}</h2>
+              <p class="card-desc">${item.desc}</p>
+            </div>
+            <a class="raw-link" href="${item.src}" target="_blank" rel="noopener">原图查看 ↗</a>
+          </div>
+          <div class="img-box">
+            <img src="${item.src}" alt="${item.title}" loading="${item.eager ? "eager" : "lazy"}">
+          </div>
+        </article>
+      `).join("");
+    }
+
+    tabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      tabs.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render(btn.dataset.tab);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    render("latest");
+  </script>
+</body>
+</html>
